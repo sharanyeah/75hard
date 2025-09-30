@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>75 Hard Habit Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            padding: 60px 20px 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 300;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: #737373;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .controls {
+            background: #141414;
+            padding: 36px;
+            border-radius: 20px;
+            border: 1px solid #1f1f1f;
+            margin-bottom: 32px;
+        }
+
+        .habit-input-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 280px;
+            padding: 14px 18px;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            background: #0a0a0a;
+            color: #e5e5e5;
+        }
+
+        input[type="text"]::placeholder {
+            color: #525252;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #404040;
+            background: #141414;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #0a0a0a;
+        }
+
+        .btn-primary:hover {
+            background: #f5f5f5;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: #1f1f1f;
+            color: #e5e5e5;
+            border: 1px solid #262626;
+        }
+
+        .btn-danger:hover {
+            background: #262626;
+            border-color: #404040;
+        }
+
+        .habit-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .habit-tag {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: #1a1a1a;
+            border: 1px solid #262626;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #d4d4d4;
+        }
+
+        .habit-tag .remove-btn {
+            background: none;
+            border: none;
+            color: #525252;
+            cursor: pointer;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .habit-tag .remove-btn:hover {
+            background: #262626;
+            color: #ef4444;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .stat-card {
+            background: #0a0a0a;
+            padding: 18px 20px;
+            border-radius: 12px;
+            border: 1px solid #1f1f1f;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #737373;
+            font-weight: 500;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 300;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #1f1f1f;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ffffff;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .grid-container {
+            background: #141414;
+            border-radius: 20px;
+            border: 1px solid #1f1f1f;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-wrapper {
+            overflow: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 18px 24px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 13px;
+            color: #737373;
+            background: #141414;
+            border-bottom: 1px solid #1f1f1f;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+
+        th:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 11;
+            background: #141414;
+            text-align: left;
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #1a1a1a;
+            text-align: center;
+        }
+
+        td:first-child {
+            position: sticky;
+            left: 0;
+            background: #141414;
+            font-weight: 500;
+            text-align: left;
+            color: #d4d4d4;
+            z-index: 1;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        tr:hover td {
+            background: #1a1a1a;
+        }
+
+        tr:hover td:first-child {
+            background: #1f1f1f;
+        }
+
+        tr.current-day td {
+            background: #1a1a1a;
+        }
+
+        tr.current-day td:first-child {
+            background: #1f1f1f;
+            color: #ffffff;
+        }
+
+        .checkbox-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        input[type="checkbox"] {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 1.5px solid #404040;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s ease;
+            background: transparent;
+        }
+
+        input[type="checkbox"]:hover {
+            border-color: #737373;
+            transform: scale(1.08);
+        }
+
+        input[type="checkbox"]:checked {
+            background: #ffffff;
+            border-color: #ffffff;
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #0a0a0a;
+            font-size: 13px;
+            font-weight: 700;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #525252;
+        }
+
+        .empty-state svg {
+            width: 56px;
+            height: 56px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #737373;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px 20px;
+            color: #525252;
+            font-size: 13px;
+            margin-top: 60px;
+            border-top: 1px solid #1f1f1f;
+        }
+
+        footer a {
+            color: #737373;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: #ffffff;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 30px 16px 16px;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+
+            .controls {
+                padding: 24px;
+            }
+
+            .habit-input-section {
+                flex-direction: column;
+            }
+
+            input[type="text"] {
+                min-width: 100%;
+            }
+
+            th, td {
+                padding: 14px 16px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #404040;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>75 Hard Challenge</h1>
+            <p class="subtitle">Build unbreakable discipline. Track every promise you make to yourself.</p>
+        </header>
+
+        <div class="controls">
+            <div class="habit-input-section">
+                <input type="text" id="habitInput" placeholder="What habit will define your next 75 days?" maxlength="50">
+                <button class="btn-primary" id="addHabitBtn">Add Habit</button>
+                <button class="btn-danger" id="resetBtn">Start Fresh</button>
+            </div>
+
+            <div class="habit-list" id="habitList"></div>
+
+            <div class="stats" id="statsContainer"></div>
+        </div>
+
+        <div class="grid-container">
+            <div class="table-wrapper">
+                <table id="habitTable">
+                    <thead id="tableHeader"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Every checkbox is a promise kept. Every day is a step closer to who you want to become.</p>
+        <p style="margin-top: 8px; color: #404040;">Your journey is stored securely in your browser</p>
+    </footer>
+
+    <script>
+        const MAX_HABITS = 15;
+        const TOTAL_DAYS = 75;
+        let data = {
+            habits: [],
+            progress: {}
+        };
+
+        function loadData() {
+            const saved = localStorage.getItem('75hard_data');
+            if (saved) {
+                try {
+                    data = JSON.parse(saved);
+                    if (!data.progress || typeof data.progress !== 'object') {
+                        initProgress();
+                    }
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                    initProgress();
+                }
+            } else {
+                initProgress();
+            }
+        }
+
+        function initProgress() {
+            data.progress = {};
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                data.progress[i] = {};
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('75hard_data', JSON.stringify(data));
+            } catch (e) {
+                console.error('Error saving data:', e);
+                alert('Unable to save your progress. Your browser storage might be full.');
+            }
+        }
+
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const habitName = input.value.trim();
+
+            if (!habitName) {
+                alert('Give your habit a name first.');
+                return;
+            }
+
+            if (data.habits.length >= MAX_HABITS) {
+                alert(`You've hit the limit. Maximum ${MAX_HABITS} habits to keep you focused.`);
+                return;
+            }
+
+            if (data.habits.includes(habitName)) {
+                alert('You already have this habit on your list.');
+                return;
+            }
+
+            data.habits.push(habitName);
+            
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                if (!data.progress[i]) {
+                    data.progress[i] = {};
+                }
+                data.progress[i][habitName] = false;
+            }
+
+            input.value = '';
+            saveData();
+            render();
+        }
+
+        function removeHabit(habitName) {
+            if (!confirm(`Remove "${habitName}" from your journey?\n\nAll progress for this habit will be permanently deleted.`)) return;
+
+            data.habits = data.habits.filter(h => h !== habitName);
+            
+            for (let i = 1; i <= TOTAL_DAYS; i++) {
+                if (data.progress[i]) {
+                    delete data.progress[i][habitName];
+                }
+            }
+
+            saveData();
+            render();
+        }
+
+        function toggleCheckbox(day, habit) {
+            if (!data.progress[day]) {
+                data.progress[day] = {};
+            }
+            data.progress[day][habit] = !data.progress[day][habit];
+            saveData();
+            renderStats();
+        }
+
+        function resetProgress() {
+            if (!confirm('⚠️ This will delete everything.\n\nAll your habits and progress will be permanently lost. Are you sure?')) return;
+            
+            if (!confirm('Final warning: This cannot be undone. Start completely fresh?')) return;
+
+            data = {
+                habits: [],
+                progress: {}
+            };
+
+            initProgress();
+            localStorage.removeItem('75hard_data');
+            render();
+        }
+
+        function calculateStats() {
+            const stats = {};
+            
+            data.habits.forEach(habit => {
+                let completed = 0;
+                for (let i = 1; i <= TOTAL_DAYS; i++) {
+                    if (data.progress[i] && data.progress[i][habit]) completed++;
+                }
+                stats[habit] = {
+                    completed,
+                    percentage: Math.round((completed / TOTAL_DAYS) * 100)
+                };
+            });
+
+            return stats;
+        }
+
+        function renderStats() {
+            const container = document.getElementById('statsContainer');
+            
+            if (data.habits.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const stats = calculateStats();
+            let html = '';
+
+            data.habits.forEach(habit => {
+                const stat = stats[habit];
+                html += `
+                    <div class="stat-card">
+                        <div class="stat-label">${habit}</div>
+                        <div class="stat-value">${stat.completed}/${TOTAL_DAYS}</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${stat.percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderHabitList() {
+            const container = document.getElementById('habitList');
+            
+            if (data.habits.length === 0) {
+                container.innerHTML = '<div style="color: #525252; font-size: 13px; padding: 4px 0;">Your habits will appear here. Start building your legacy.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            data.habits.forEach(habit => {
+                const div = document.createElement('div');
+                div.className = 'habit-tag';
+                
+                const text = document.createTextNode(habit);
+                div.appendChild(text);
+                
+                const btn = document.createElement('button');
+                btn.className = 'remove-btn';
+                btn.textContent = '×';
+                btn.addEventListener('click', function() {
+                    removeHabit(habit);
+                });
+                
+                div.appendChild(btn);
+                container.appendChild(div);
+            });
+        }
+
+        function renderTable() {
+            const header = document.getElementById('tableHeader');
+            const body = document.getElementById('tableBody');
+
+            if (data.habits.length === 0) {
+                header.innerHTML = '';
+                body.innerHTML = `
+                    <tr>
+                        <td colspan="100" class="empty-state">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                            <div class="empty-state-title">Your journey begins with one habit</div>
+                            <div>Add a habit above to start tracking your 75-day transformation</div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            let headerHTML = '<tr><th>Day</th>';
+            data.habits.forEach(habit => {
+                headerHTML += `<th>${habit}</th>`;
+            });
+            headerHTML += '</tr>';
+            header.innerHTML = headerHTML;
+
+            let bodyHTML = '';
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                const currentDay = day === 1 ? 'current-day' : '';
+                bodyHTML += `<tr class="${currentDay}"><td>Day ${day}</td>`;
+                
+                data.habits.forEach(habit => {
+                    const checked = (data.progress[day] && data.progress[day][habit]) ? 'checked' : '';
+                    bodyHTML += `
+                        <td>
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" ${checked} data-day="${day}" data-habit="${habit}">
+                            </div>
+                        </td>
+                    `;
+                });
+                
+                bodyHTML += '</tr>';
+            }
+            body.innerHTML = bodyHTML;
+
+            const checkboxes = body.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const day = parseInt(this.getAttribute('data-day'));
+                    const habit = this.getAttribute('data-habit');
+                    toggleCheckbox(day, habit);
+                });
+            });
+        }
+
+        function render() {
+            renderHabitList();
+            renderStats();
+            renderTable();
+        }
+
+        document.getElementById('habitInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addHabit();
+        });
+
+        document.getElementById('addHabitBtn').addEventListener('click', addHabit);
+        document.getElementById('resetBtn').addEventListener('click', resetProgress);
+
+        loadData();
+        render();
+    </script>
+</body>
+</html>
